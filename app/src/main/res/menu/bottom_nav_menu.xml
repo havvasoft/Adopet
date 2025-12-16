@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/nav_home"
+        android:icon="@drawable/home"
+        android:title="Ana Sayfa" />
+
+    <item
+        android:id="@+id/nav_favorites"
+        android:icon="@drawable/heart"
+        android:title="Favoriler" />
+
+    <item
+        android:id="@+id/nav_ai"
+        android:icon="@drawable/ai"
+        android:title="Asistan" />
+
+    <item
+        android:id="@+id/nav_inbox"
+        android:icon="@drawable/messages"
+        android:title="Mesajlar" />
+
+</menu>
