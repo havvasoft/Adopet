@@ -27,7 +27,6 @@ class DetailActivity : AppCompatActivity(), OnMapReadyCallback {
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private lateinit var tvDistance: TextView
 
-    // Hedef konum (Harita için)
     private var hedefKonum: LatLng? = null
 
     private val requestPermissionLauncher = registerForActivityResult(
@@ -73,13 +72,9 @@ class DetailActivity : AppCompatActivity(), OnMapReadyCallback {
         val btnBack = findViewById<ImageButton>(R.id.btnBack)
         val btnMessage = findViewById<android.widget.Button>(R.id.btnSendMessage)
 
-        // --- EKLENEN KISIM BAŞLANGIÇ ---
-        // Bu iki satır eksikti, bu yüzden hata veriyordu
         val btnFavorite = findViewById<ImageButton>(R.id.btnFavorite)
         var isFavorited = false
-        // --- EKLENEN KISIM BİTİŞ ---
 
-        // Verileri Yerleştir
         tvName.text = gelenIsim
         tvDesc.text = gelenAciklama
         tvGender.text = "Cinsiyet: $gelenCinsiyet"
@@ -87,25 +82,23 @@ class DetailActivity : AppCompatActivity(), OnMapReadyCallback {
         tvAge.text = "Yaş: $gelenYas"
         imgHeader.setImageResource(gelenResim)
 
-        // Koordinatları Ayarla
         if (gelenLat != 0.0 && gelenLng != 0.0) {
             hedefKonum = LatLng(gelenLat, gelenLng)
         } else {
             hedefKonum = LatLng(39.93, 32.85)
         }
 
-        // Buton İşlevleri
         btnBack.setOnClickListener { finish() }
 
         btnFavorite.setOnClickListener {
             isFavorited = !isFavorited
 
             if (isFavorited) {
-                // Dolu Kalp
+
                 btnFavorite.setImageResource(R.drawable.ic_kalp_dolu)
                 Toast.makeText(this, "Favorilere eklendi ❤️", Toast.LENGTH_SHORT).show()
             } else {
-                // Boş Kalp
+
                 btnFavorite.setImageResource(R.drawable.ic_kalp_bos)
                 Toast.makeText(this, "Favorilerden çıkarıldı", Toast.LENGTH_SHORT).show()
             }
@@ -116,7 +109,6 @@ class DetailActivity : AppCompatActivity(), OnMapReadyCallback {
             startActivity(intent)
         }
 
-        // Haritayı Hazırla
         val mapFragment = supportFragmentManager
             .findFragmentById(R.id.mapFragment) as com.google.android.gms.maps.SupportMapFragment
         mapFragment.getMapAsync(this)
@@ -126,24 +118,21 @@ class DetailActivity : AppCompatActivity(), OnMapReadyCallback {
         mMap = googleMap
 
         hedefKonum?.let { konum ->
-            // Markeri ekle ve başlığını ayarla
+
             val marker = mMap.addMarker(MarkerOptions().position(konum).title("Yol Tarifi Al"))
-            marker?.showInfoWindow() // Baloncuğu otomatik aç
+            marker?.showInfoWindow()
 
             mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(konum, 14f))
 
-            // 1. YÖNTEM: Markera (kırmızı iğneye) tıklayınca Google Maps açılsın
             mMap.setOnMarkerClickListener {
                 googleMapsiAc(konum.latitude, konum.longitude)
                 true
             }
 
-            // 2. YÖNTEM: Baloncuğa (Info Window) tıklayınca Google Maps açılsın
             mMap.setOnInfoWindowClickListener {
                 googleMapsiAc(konum.latitude, konum.longitude)
             }
 
-            // 3. YÖNTEM: Haritada herhangi bir yere tıklayınca açılsın (İstersen bunu kapatabilirsin)
             mMap.setOnMapClickListener {
                 googleMapsiAc(konum.latitude, konum.longitude)
             }
@@ -152,19 +141,15 @@ class DetailActivity : AppCompatActivity(), OnMapReadyCallback {
         konumIzinKontroluYap()
     }
 
-    // --- YENİ EKLENEN FONKSİYON ---
     private fun googleMapsiAc(latitude: Double, longitude: Double) {
-        // google.navigation:q=enlem,boylam formatı navigasyonu başlatır
         val gmmIntentUri = Uri.parse("google.navigation:q=$latitude,$longitude")
         val mapIntent = Intent(Intent.ACTION_VIEW, gmmIntentUri)
 
-        // Sadece Google Maps uygulamasını hedefle
         mapIntent.setPackage("com.google.android.apps.maps")
 
         try {
             startActivity(mapIntent)
         } catch (e: Exception) {
-            // Eğer telefonda Google Maps yüklü değilse, tarayıcıda açmayı dene
             val browserIntent = Intent(Intent.ACTION_VIEW, gmmIntentUri)
             startActivity(browserIntent)
         }

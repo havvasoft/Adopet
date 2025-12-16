@@ -1,6 +1,6 @@
 data class UserModel(
     var name: String,
     var email: String,
-    val imageRes: Int,   // Profil Fotosu
-    var isFrozen: Boolean = false // Dondurulmuş mu?
+    val imageRes: Int,
+    var isFrozen: Boolean = false
 )

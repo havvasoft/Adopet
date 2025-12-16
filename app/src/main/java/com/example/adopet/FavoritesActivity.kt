@@ -18,7 +18,6 @@ class FavoritesActivity : AppCompatActivity() {
         val rvFavorites = findViewById<RecyclerView>(R.id.rvFavorites)
         val btnBack = findViewById<ImageButton>(R.id.btnBack)
 
-        // --- GERİ BUTONU ---
         btnBack.setOnClickListener {
             val intent = Intent(this, MainActivity::class.java)
             intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -27,7 +26,6 @@ class FavoritesActivity : AppCompatActivity() {
             finish()
         }
 
-        // --- ALT MENÜ ---
         bottomNav.selectedItemId = R.id.nav_favorites
         bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {
@@ -54,9 +52,6 @@ class FavoritesActivity : AppCompatActivity() {
             }
         }
 
-        // --- FAVORİ VERİLERİ ---
-        // Not: Eğer img_pamuk vb. sende yoksa kırmızı yanar.
-        // O yüzden garanti olsun diye logo veya var olan resimleri koydum.
         val favoritePets = ArrayList<PetModel>()
 
         favoritePets.add(PetModel("Pamuk", "Ankara", "Uysal", "Dişi", "Ankara Kedisi", "2 Yaş", R.drawable.img_pamuk, 39.99, 32.86))

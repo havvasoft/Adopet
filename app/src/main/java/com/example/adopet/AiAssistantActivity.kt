@@ -18,7 +18,6 @@ import java.util.Locale
 
 class AiAssistantActivity : AppCompatActivity() {
 
-    // ... (Veri Modelleri ve Değişkenler aynı kalıyor) ...
     data class Message(val text: String, val isUser: Boolean)
     private val messageList = ArrayList<Message>()
     private lateinit var adapter: ChatAdapter
@@ -52,14 +51,11 @@ class AiAssistantActivity : AppCompatActivity() {
 
         cardAdvice.setOnClickListener { openChatMode(isAdvice = true) }
         cardAdopt.setOnClickListener { openChatMode(isAdvice = false) }
-
-        // --- ÜST GERİ BUTONU ---
         btnBackHeader.setOnClickListener {
             if (layoutChatInterface.visibility == View.VISIBLE) {
                 showSelectionMenu()
             } else {
                 startActivity(Intent(this, MainActivity::class.java))
-                // DÜZELTME: Kayarak geçiş
                 overridePendingTransition(android.R.anim.slide_in_left, android.R.anim.slide_out_right)
                 finish()
             }
@@ -82,14 +78,12 @@ class AiAssistantActivity : AppCompatActivity() {
             when (item.itemId) {
                 R.id.nav_home -> {
                     startActivity(Intent(this, MainActivity::class.java))
-                    // BURASI AYNI KALIYOR (Kayarak geri dönme hissi)
                     overridePendingTransition(android.R.anim.slide_in_left, android.R.anim.slide_out_right)
                     finish()
                     true
                 }
                 R.id.nav_favorites -> {
                     startActivity(Intent(this, FavoritesActivity::class.java))
-                    // YENİ: Yumuşak geçiş
                     overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
                     finish()
                     true
@@ -97,7 +91,6 @@ class AiAssistantActivity : AppCompatActivity() {
                 R.id.nav_ai -> true
                 R.id.nav_inbox -> {
                     startActivity(Intent(this, InboxActivity::class.java))
-                    // YENİ: Yumuşak geçiş
                     overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
                     finish()
                     true
@@ -106,21 +99,17 @@ class AiAssistantActivity : AppCompatActivity() {
             }
         }
 
-        // --- FİZİKSEL GERİ TUŞU YÖNETİMİ ---
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (::layoutChatInterface.isInitialized && layoutChatInterface.visibility == View.VISIBLE) {
                     showSelectionMenu()
                 } else {
                     finish()
-                    // DÜZELTME: Telefonun geri tuşuna basınca da kayarak çıksın
                     overridePendingTransition(android.R.anim.slide_in_left, android.R.anim.slide_out_right)
                 }
             }
         })
     }
-
-    // ... (Diğer fonksiyonlar: openChatMode, showSelectionMenu, controlConversationFlow vb. AYNEN KALIYOR) ...
 
     private fun openChatMode(isAdvice: Boolean) {
         layoutSelection.visibility = View.GONE
@@ -143,9 +132,6 @@ class AiAssistantActivity : AppCompatActivity() {
         layoutSelection.visibility = View.VISIBLE
         conversationState = 0
     }
-
-    // (Aşağıdaki controlConversationFlow, processAdviceMode, extractKeywords, performSearchAndReply, loadPetData, ChatAdapter kodları öncekiyle birebir aynıdır, buraya tekrar yapıştırıp kalabalık etmiyorum.)
-    // Eğer o kısımları da istersen söyle, hepsini tek parça vereyim.
     private fun controlConversationFlow(text: String) {
         val lowerText = text.lowercase(Locale.getDefault())
 
@@ -158,7 +144,6 @@ class AiAssistantActivity : AppCompatActivity() {
             return
         }
 
-        // Sahiplenme Akışı (State 1..3)
         if (conversationState in 1..3) {
             extractKeywords(lowerText)
             when (conversationState) {

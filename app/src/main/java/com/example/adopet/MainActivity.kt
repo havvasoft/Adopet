@@ -23,24 +23,20 @@ class MainActivity : AppCompatActivity() {
     private val kediKeywords = listOf("kedi", "tekir", "bombay", "calico", "british", "scottish", "van", "sarman", "siyam", "iran","chartreux")
     private val kopekKeywords = listOf("köpek", "kangal", "golden", "retriever", "terrier", "bulldog", "husky", "pitbull", "akbaş", "labrador")
 
-    // Ana veri deposu
     private val fullPetList = ArrayList<PetModel>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        // --- 1. GÖRÜNÜMLERİ TANIMLA ---
         val btnProfile = findViewById<ImageView>(R.id.ivProfile)
         ivWeather = findViewById(R.id.ivWeather)
         val fabAdd = findViewById<FloatingActionButton>(R.id.fabAddListing)
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottomNavigationView)
 
-        // RecyclerView'ları bul
         val rvPet = findViewById<RecyclerView>(R.id.rvPetList)
         val rvFilter = findViewById<RecyclerView>(R.id.rvFilters)
 
-        // --- 2. TIKLAMA OLAYLARI ---
         btnProfile.setOnClickListener { startActivity(Intent(this, ProfileActivity::class.java)) }
         ivWeather.setOnClickListener { fetchWeather("Izmit", showDialog = true) }
         fabAdd.setOnClickListener { startActivity(Intent(this, AddPetActivity::class.java)) }
@@ -51,20 +47,20 @@ class MainActivity : AppCompatActivity() {
                 R.id.nav_home -> true
                 R.id.nav_favorites -> {
                     startActivity(Intent(this, FavoritesActivity::class.java))
-                    // YENİ: Yumuşak geçiş (Fade)
+
                     overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
-                    // finish() kullanmıyoruz ki ana sayfa altta yaşasın
+
                     true
                 }
                 R.id.nav_ai -> {
                     startActivity(Intent(this, AiAssistantActivity::class.java))
-                    // YENİ: Yumuşak geçiş (Fade)
+
                     overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
                     true
                 }
                 R.id.nav_inbox -> {
                     startActivity(Intent(this, InboxActivity::class.java))
-                    // YENİ: Yumuşak geçiş (Fade)
+
                     overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
                     true
                 }
@@ -72,7 +68,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // --- 3. İLAN VERİLERİNİ DOLDURMA ---
+
         fullPetList.clear()
         fullPetList.add(PetModel("Limon", "İzmir - Alsancak", "Çok oyuncu.", "Dişi", "Sarı Tekir", "3 Aylık", R.drawable.img_limon, 38.4410, 27.1418))
         fullPetList.add(PetModel("Gölge", "İstanbul - Kadıköy", "Siyah asil bir kedi.", "Erkek", "Bombay", "1 Yaş", R.drawable.img_golge, 40.9856, 29.0436))
@@ -85,7 +81,7 @@ class MainActivity : AppCompatActivity() {
         fullPetList.add(PetModel("Coco", "Muğla - Fethiye", "Denizi sever.", "Dişi", "Golden", "3 Yaş", R.drawable.img_coco, 36.6214, 29.1171))
         fullPetList.add(PetModel("Duman", "Trabzon - Ortahisar", "Gri tüylü, uykucu. Kış aylarını sever.", "Erkek", "Chartreux", "4 Yaş", R.drawable.img_duman, 41.0028, 39.7208))
 
-        // "AddPetActivity"den yeni bir veri geldi mi kontrol et
+
         if (intent.hasExtra("NEW_PET_NAME")) {
             val newName = intent.getStringExtra("NEW_PET_NAME") ?: ""
             val newLoc = intent.getStringExtra("NEW_PET_LOCATION") ?: ""
@@ -94,27 +90,20 @@ class MainActivity : AppCompatActivity() {
             val newAge = intent.getStringExtra("NEW_PET_AGE") ?: ""
             val newGender = intent.getStringExtra("NEW_PET_GENDER") ?: ""
 
-            // Not: URI ile resim göstermek için Adapter'ı güncellemek gerekir ama şimdilik
-            // varsayılan bir resim veya logo koyarak listeye ekleyelim.
-            // Gerçek projede veritabanı olunca bu sorun kalmaz.
 
             val newPet = PetModel(newName, newLoc, newDesc, newGender, newBreed, newAge, R.drawable.img_pati) // Geçici resim
 
             // Listeyi en başa ekle
             fullPetList.add(0, newPet)
         }
-        // --- 4. EKSİK OLAN KISIM: ADAPTER KURULUMU ---
-        // Adapter'ı burada oluşturuyoruz ki aşağıda kullanabilelim.
+
         val mainAdapter = PetAdapter(ArrayList(fullPetList))
 
         rvPet.layoutManager = LinearLayoutManager(this)
         rvPet.adapter = mainAdapter
 
-        // --- 5. FİLTRELEME ---
         val filterList = arrayListOf("Tümü", "Kedi", "Köpek", "Diğer")
         rvFilter.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
-
-        // Burada artık 'mainAdapter' tanındığı için hata vermeyecek
         rvFilter.adapter = FilterAdapter(filterList) { selectedCategory ->
             if (selectedCategory == "Tümü") {
                 mainAdapter.updateList(ArrayList(fullPetList))
@@ -124,7 +113,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // --- 6. HAVA DURUMU BAŞLAT ---
         fetchWeather("Izmit", showDialog = false)
     }
 
@@ -142,18 +130,14 @@ class MainActivity : AppCompatActivity() {
             override fun onResponse(call: Call<WeatherResponse>, response: Response<WeatherResponse>) {
                 if (response.isSuccessful && response.body() != null) {
                     val data = response.body()!!
-
-                    // İkonu güncelle
                     updateWeatherIcon(data.weather[0].icon)
-
-                    // Eğer tıklanarak açıldıysa kutucuk göster
                     if (showDialog) {
                         showWeatherDialog(data.name, data.main.temp.toInt(), data.weather[0].description.uppercase(), data.main.humidity)
                     }
                 }
             }
             override fun onFailure(call: Call<WeatherResponse>, t: Throwable) {
-                // Hata yönetimi
+
             }
         })
     }

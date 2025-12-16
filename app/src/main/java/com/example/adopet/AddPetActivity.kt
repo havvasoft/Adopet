@@ -68,14 +68,11 @@ class AddPetActivity : AppCompatActivity() {
 
         btnBack.setOnClickListener { finish() }
 
-        // Karta tıklayınca galeri açılsın
         cardPhoto.setOnClickListener { pickImageLauncher.launch("image/*") }
 
-        // --- ŞEHİR LİSTESİ ---
         val cityAdapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, CityData.getCityList())
         actvCity.setAdapter(cityAdapter)
 
-        // --- İLÇE LİSTESİ ---
         actvCity.setOnItemClickListener { _, _, position, _ ->
             val selectedCity = actvCity.adapter.getItem(position).toString()
             val districtList = CityData.getDistricts(selectedCity)
@@ -85,10 +82,8 @@ class AddPetActivity : AppCompatActivity() {
             layoutDistrict.isEnabled = true
         }
 
-        // --- KONUM BUL ---
         btnGetLocation.setOnClickListener { checkLocationPermission() }
 
-        // --- YAYINLA ---
         btnPublish.setOnClickListener {
             val name = etName.text.toString()
             val age = etAge.text.toString()

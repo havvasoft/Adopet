@@ -18,7 +18,6 @@ class InboxActivity : AppCompatActivity() {
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottomNavigationView)
         val btnBack = findViewById<ImageButton>(R.id.btnBackInbox)
 
-        // --- GERİ BUTONU (KAYMA ANİMASYONLU) ---
         btnBack.setOnClickListener {
             val intent = Intent(this, MainActivity::class.java)
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
@@ -27,10 +26,7 @@ class InboxActivity : AppCompatActivity() {
             finish()
         }
 
-        // --- 1. MESAJ VERİLERİ (10 Adet Gerçekçi Konuşma) ---
         val chatList = ArrayList<ChatModel>()
-
-        // Not: Sondaki 'true' okunmamış mesaj (koyu renk), 'false' okunmuş mesaj anlamına geliyor.
 
         chatList.add(ChatModel("Ayşe Yılmaz", "Merhaba, Limon için yazmıştım. Hâlâ sahiplendirilmeyi bekliyor mu?", "10:30", R.drawable.img_limon, true))
         chatList.add(ChatModel("Mehmet Demir", "Aşı karnesi mevcut mu? Evde bir kedim daha var, anlaşabilirler mi?", "09:15", R.drawable.img_golge, true))
@@ -43,11 +39,9 @@ class InboxActivity : AppCompatActivity() {
         chatList.add(ChatModel("Gamze Yurt", "Kalıcı yuva bulunana kadar geçici yuva (foster) olabilirim.", "Cmt", R.drawable.img_duman, false))
         chatList.add(ChatModel("Mert Koç", "Telefon numaranızı alabilir miyim? Detayları konuşsak daha iyi olur.", "Cmt", R.drawable.img_coco, false))
 
-        // Adapter Bağlantısı
         rvInbox.layoutManager = LinearLayoutManager(this)
-        rvInbox.adapter = InboxAdapter(chatList) // Buradaki Adapter ismin neyse o kalmalı (ChatAdapter veya InboxAdapter)
+        rvInbox.adapter = InboxAdapter(chatList)
 
-        // --- ALT MENÜ AYARLARI ---
         bottomNav.selectedItemId = R.id.nav_inbox
         bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {

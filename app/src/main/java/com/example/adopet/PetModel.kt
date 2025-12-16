@@ -5,11 +5,11 @@ import java.io.Serializable
 data class PetModel(
     val name: String,
     val location: String,
-    val desc: String,     // Açıklama
-    val gender: String,   // Cinsiyet
-    val breed: String,    // Irk
-    val age: String,      // Yaş
-    val imageRes: Int,    // Resim ID
+    val desc: String,
+    val gender: String,
+    val breed: String,
+    val age: String,
+    val imageRes: Int,
     val lat: Double = 0.0,
     val lng: Double = 0.0
 ) : Serializable

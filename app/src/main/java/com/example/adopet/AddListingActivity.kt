@@ -32,21 +32,13 @@ class AddListingActivity : AppCompatActivity() {
 
     private var selectedImageUri: Uri? = null
 
-    // Galeriden resim seçme aracı
+
     private val pickImageLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) {
             selectedImageUri = uri
-
-            // 1. Resmi koy
             imgPet.setImageURI(uri)
-
-            // 2. Turuncu boyayı iptal et
             imgPet.imageTintList = null
-
-            // 3. Arka plan rengini sil
             imgPet.background = null
-
-            // 4. Görünüm ayarları
             imgPet.setPadding(0, 0, 0, 0)
             imgPet.scaleType = ImageView.ScaleType.CENTER_CROP
         }
@@ -55,11 +47,8 @@ class AddListingActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_listing)
-
-        // Konum Servisi Başlatma
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
 
-        // Görünümlerin Tanımlanması
         imgPet = findViewById(R.id.imgPetPhoto)
         val cardPhoto = findViewById<CardView>(R.id.cardAddPhoto)
         val etName = findViewById<EditText>(R.id.etPetName)
@@ -67,47 +56,34 @@ class AddListingActivity : AppCompatActivity() {
         val etBreed = findViewById<EditText>(R.id.etPetBreed)
         val etAge = findViewById<EditText>(R.id.etPetAge)
         val rgGender = findViewById<RadioGroup>(R.id.radioGroupGender)
-
-        // DÜZELTME BURADA: Butonun adı btnSave
         val btnSave = findViewById<Button>(R.id.btnSaveListing)
-
-        // --- DÜZENLEME MODU KONTROLÜ ---
         val isEditMode = intent.getBooleanExtra("IS_EDIT_MODE", false)
 
         if (isEditMode) {
-            // Gelen verileri al
             val gelenIsim = intent.getStringExtra("PET_NAME")
             val gelenAciklama = intent.getStringExtra("PET_DESC")
             val gelenTur = intent.getStringExtra("PET_BREED")
             val gelenYas = intent.getStringExtra("PET_AGE")
 
-            // Kutuları doldur
             etName.setText(gelenIsim)
             etDesc.setText(gelenAciklama)
             etBreed.setText(gelenTur)
             etAge.setText(gelenYas)
 
-            // DÜZELTİLDİ: btnShare yerine btnSave yaptık
             btnSave.text = "Güncelle"
         } else {
-            // Yeni ekleme modu
-            // DÜZELTİLDİ: btnShare yerine btnSave yaptık
             btnSave.text = "İlanı Paylaş"
         }
 
-        // Konum Görünümleri
         actvCity = findViewById(R.id.actvCity)
         actvDistrict = findViewById(R.id.actvDistrict)
         layoutDistrict = findViewById(R.id.layoutDistrict)
         val btnGetLocation = findViewById<Button>(R.id.btnGetLocation)
 
-
-        // --- 1. Fotoğraf Yükleme ---
         cardPhoto.setOnClickListener {
             pickImageLauncher.launch("image/*")
         }
 
-        // --- 2. Konum Yönetimi ---
         val cityAdapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, CityData.getCityList())
         actvCity.setAdapter(cityAdapter)
 
@@ -127,7 +103,6 @@ class AddListingActivity : AppCompatActivity() {
             checkPermissionAndGetLocation()
         }
 
-        // --- 3. Kaydet Butonu ---
         btnSave.setOnClickListener {
             val name = etName.text.toString()
             val breed = etBreed.text.toString()
@@ -138,8 +113,6 @@ class AddListingActivity : AppCompatActivity() {
             val genderId = rgGender.checkedRadioButtonId
             val gender = if (genderId != -1) findViewById<RadioButton>(genderId).text.toString() else ""
 
-            // Düzenleme modundaysak fotoğraf seçilmemiş olsa bile devam et (eski fotoğraf kalır)
-            // Ama yeni eklemedeysek fotoğraf şart
             if (!isEditMode && selectedImageUri == null) {
                 Toast.makeText(this, "Lütfen fotoğraf seçin!", Toast.LENGTH_LONG).show()
                 return@setOnClickListener
@@ -150,13 +123,10 @@ class AddListingActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            // BURADA BACKEND İŞLEMİ OLACAK
             Toast.makeText(this, "$name ($gender - $city/$district) kaydedildi!", Toast.LENGTH_LONG).show()
             finish()
         }
     }
-
-    // --- Konum Fonksiyonları ---
     private fun checkPermissionAndGetLocation() {
         if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), 100)

@@ -28,13 +28,11 @@ class InboxAdapter(private val chatList: ArrayList<ChatModel>) : RecyclerView.Ad
     override fun onBindViewHolder(holder: InboxHolder, position: Int) {
         val chat = chatList[position]
 
-        // ARTIK KIRMIZI YANMAZ: Çünkü ChatModel'i güncelledik
         holder.tvName.text = chat.userName
         holder.tvLastMsg.text = chat.lastMessage
         holder.tvTime.text = chat.time
         holder.imgProfile.setImageResource(chat.userImage)
 
-        // --- OKUNMADI / OKUNDU MANTIĞI ---
         if (chat.isNew) {
             holder.unreadDot.visibility = View.VISIBLE
             holder.tvLastMsg.setTypeface(null, Typeface.BOLD)
@@ -45,22 +43,18 @@ class InboxAdapter(private val chatList: ArrayList<ChatModel>) : RecyclerView.Ad
             holder.tvLastMsg.setTextColor(Color.parseColor("#777777"))
         }
 
-        // ... (Kodun üstü aynı)
-        // --- TIKLAMA OLAYI ---
+
         holder.itemView.setOnClickListener {
-            // 1. Okundu yap (Noktayı kaldır)
             if (chat.isNew) {
                 chat.isNew = false
                 notifyItemChanged(position)
             }
 
-            // 2. Sohbet Sayfasına Git (DÜZELTME BURADA)
-            val intent = Intent(holder.itemView.context, ChatDetailActivity::class.java) // ChatDetailActivity Yaptık
-            intent.putExtra("chatName", chat.userName)  // 'chatName' olarak gönderdik (Detail activity bunu bekliyor)
+            val intent = Intent(holder.itemView.context, ChatDetailActivity::class.java)
+            intent.putExtra("chatName", chat.userName)
             intent.putExtra("chatImage", chat.userImage)
             holder.itemView.context.startActivity(intent)
         }
-// ...
     }
 
     override fun getItemCount() = chatList.size
